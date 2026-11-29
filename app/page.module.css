@@ -74,3 +74,55 @@
   color: var(--verdigris);
   margin: 0;
 }
+
+.sect {
+  margin-top: 32px;
+}
+.h2 {
+  font-family: var(--font-display);
+  font-size: 24px;
+  color: var(--bone);
+  margin: 0 0 10px;
+}
+.para {
+  color: var(--bone);
+  margin: 0 0 10px;
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 20px;
+}
+.textarea {
+  min-height: 90px;
+  background: var(--soot);
+  color: var(--bone);
+  border: 1px solid rgba(241, 230, 214, 0.35);
+  font-family: var(--font-body);
+  font-size: 15px;
+  padding: 12px;
+  resize: vertical;
+}
+.textarea:focus {
+  outline: 2px solid var(--phosphor);
+  outline-offset: 2px;
+}
+.notes {
+  list-style: none;
+  margin: 28px 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.note {
+  background: var(--smoke);
+  border: 1px dashed rgba(241, 230, 214, 0.35);
+  color: var(--bone);
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: clamp(15px, 4vw, 18px);
+  padding: 12px 14px;
+}
