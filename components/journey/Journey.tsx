@@ -70,6 +70,22 @@ export default function Journey() {
     );
   }, []);
 
+  // Never let focus rest inside a deactivated scene (aria-hidden/inert).
+  useEffect(() => {
+    const handler = (e: FocusEvent) => {
+      const el = e.target as HTMLElement | null;
+      if (!el || typeof el.closest !== "function") return;
+      const sec = el.closest("section");
+      const active = sec?.getAttribute("data-active");
+      if (sec && active !== "true") {
+        const home = document.getElementById("escape");
+        if (home && typeof home.focus === "function") home.focus();
+      }
+    };
+    document.addEventListener("focusin", handler, true);
+    return () => document.removeEventListener("focusin", handler, true);
+  }, []);
+
   // Sound is OFF by default and never persisted as on.
   const toggleSound = () => {
     if (soundOn) {
