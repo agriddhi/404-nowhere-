@@ -3,6 +3,9 @@
 import { useEffect, useRef, useState } from "react";
 import { seedFromPath, type PathSeed } from "@/lib/pathSeed";
 import { useScrollProgress } from "@/hooks/useScrollProgress";
+import { createEngine, type AudioEngine } from "@/lib/audio";
+import { didYouMean } from "@/lib/fuzzy";
+import { downloadTicket } from "@/lib/ticket";
 import Tunnel from "./Tunnel";
 import DarkCarriage from "./DarkCarriage";
 import DoorChain from "./DoorChain";
@@ -26,6 +29,11 @@ export default function Journey() {
   const [punched, setPunched] = useState(false);
   const [announcement, setAnnouncement] = useState("");
   const [arrived, setArrived] = useState(false);
+  const [soundOn, setSoundOn] = useState(false);
+  const [suggestion, setSuggestion] = useState<string | null>(null);
+  const [watchClicks, setWatchClicks] = useState(0);
+  const [secret, setSecret] = useState(false);
+  const engineRef = useRef<AudioEngine | null>(null);
   const [tokens, setTokens] = useState({
     window: false,
     runner: false,
@@ -39,12 +47,78 @@ export default function Journey() {
 
   // Read the broken path only after mount — never during SSR.
   useEffect(() => {
-    const s = seedFromPath(window.location.pathname);
+    const raw = window.location.pathname;
+    const s = seedFromPath(raw);
     setSeed(s);
     setAnnouncement(
-      `Destination board set to ${s.destination}. Requested path ${window.location.pathname}.`,
+      `Destination board set to ${s.destination}. Requested path ${raw}.`,
+    );
+
+    // side quest 02: does this look like a near-miss of a real route?
+    const guess = didYouMean(raw);
+    if (guess && guess.path !== "/") setSuggestion(guess.path);
+
+    // side quest 05: a message for whoever opens the console
+    console.info(
+      "%c THE 4:04 TO NOWHERE ",
+      "background:#12090c;color:#9dff7a;font-family:monospace;padding:4px 8px;border:1px solid #b8863b",
+    );
+    console.info(
+      "  The conductor's pocket watch runs slow. Four clicks, and it tells the truth.\n" +
+        "  (_)|(_)\n" +
+        "   @   @   — a night train, waiting at Platform NIL.",
     );
   }, []);
+
+  // Sound is OFF by default and never persisted as on.
+  const toggleSound = () => {
+    if (soundOn) {
+      engineRef.current?.stop();
+      engineRef.current = null;
+      setSoundOn(false);
+      setAnnouncement("Sound off.");
+    } else {
+      if (!engineRef.current) engineRef.current = createEngine();
+      engineRef.current.start();
+      setSoundOn(true);
+      setAnnouncement("Sound on. Ambient station noise.");
+    }
+  };
+
+  // Never keep playing in a background tab; never resume on our own.
+  useEffect(() => {
+    const onVis = () => {
+      if (document.hidden && soundOn) {
+        engineRef.current?.stop();
+        engineRef.current = null;
+        setSoundOn(false);
+      }
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "m" || e.key === "M") toggleSound();
+    };
+    document.addEventListener("visibilitychange", onVis);
+    window.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("visibilitychange", onVis);
+      window.removeEventListener("keydown", onKey);
+      engineRef.current?.stop();
+      engineRef.current = null;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [soundOn]);
+
+  // Secret 1: four clicks on the pocket watch
+  const clickWatch = () => {
+    const n = watchClicks + 1;
+    setWatchClicks(n);
+    if (n >= 4 && !secret) {
+      setSecret(true);
+      setAnnouncement(
+        "Secret found. The watch reads 4:04. Passengers who look closely are rarely lost for long.",
+      );
+    }
+  };
 
   const goBack = (e: React.MouseEvent) => {
     if (window.history.length > 1) {
@@ -135,6 +209,13 @@ export default function Journey() {
             </span>
           ))}
         </span>
+        <button
+          className={styles.hudBtn}
+          onClick={toggleSound}
+          aria-pressed={soundOn}
+        >
+          {soundOn ? "Sound: on" : "Sound: off"}
+        </button>
         <a className={styles.hudBtn} id="escape" href="/">
           Take me home
         </a>
@@ -197,6 +278,19 @@ export default function Journey() {
                 </a>
               </div>
 
+              {suggestion && (
+                <p className={styles.suggest}>
+                  Did you mean{" "}
+                  <a className={styles.suggestLink} href={suggestion}>
+                    {suggestion}
+                  </a>
+                  ?
+                  <span className={styles.suggestSub}>
+                    — a real place. This one did not make it.
+                  </span>
+                </p>
+              )}
+
               <p className={styles.cue}>The journey continues below ↓</p>
             </div>
           </section>
@@ -248,6 +342,21 @@ export default function Journey() {
                     disabled={punched}
                   >
                     {punched ? "Ticket punched" : "Punch the ticket"}
+                  </button>
+                </div>
+                {secret && (
+                  <p className={styles.secretLine}>
+                    “Passengers who look closely are rarely lost for long.”
+                  </p>
+                )}
+                <div className={styles.watchZone}>
+                  <button
+                    className={styles.watchBtn}
+                    onClick={clickWatch}
+                    aria-pressed={secret}
+                    aria-label="Pocket watch of the conductor"
+                  >
+                    ⌛
                   </button>
                 </div>
                 <p className={styles.hint}>
@@ -341,6 +450,21 @@ export default function Journey() {
             </a>
             <button className={styles.btnGhost} onClick={rideAgain}>
               Ride again
+            </button>
+            <button
+              className={styles.btnGhost}
+              onClick={() =>
+                downloadTicket({
+                  destination: seed.destination,
+                  path: seed.path,
+                  trainNumber: seed.trainNumber,
+                  coach: seed.coach,
+                  seat: seed.seat,
+                  platform: seed.platform,
+                })
+              }
+            >
+              Download my ticket
             </button>
           </div>
         </div>
