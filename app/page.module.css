@@ -278,3 +278,8 @@
     padding: 64px 32px;
   }
 }
+
+.quests{margin:10px 0 0;padding-left:22px;display:flex;flex-direction:column;gap:10px;color:rgba(241,230,214,.86);max-width:70ch;line-height:1.55}
+.quests strong{color:#f6c98f}
+.quests a{color:#9dff7a}
+.quests kbd{font-family:var(--font-ticket);font-size:.85em;border:1px solid rgba(241,230,214,.3);padding:1px 5px;border-radius:3px;color:#f1e6d6}

@@ -189,11 +189,14 @@ export default function Tunnel({
     const canvas = canvasRef.current;
     if (!canvas) return;
     const rect = canvas.getBoundingClientRect();
-    const step = Math.floor(opsRef.current / 8) % 10;
-    brush(
-      rect.left + rect.width * (0.12 + step * 0.08),
-      rect.top + rect.height * (0.25 + (step % 3) * 0.22),
-    );
+    // keyboard / button wipe: sweep a broad brush across the whole window
+    const N = 28;
+    for (let i = 0; i <= N; i++) {
+      const t = i / N;
+      const swing = 0.46 * Math.sin(t * Math.PI);
+      brush(rect.left + rect.width * t, rect.top + rect.height * (0.5 + swing));
+      brush(rect.left + rect.width * t, rect.top + rect.height * (0.5 - swing));
+    }
     sampleProgress();
   }
 

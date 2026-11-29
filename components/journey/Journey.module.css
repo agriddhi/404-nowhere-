@@ -127,6 +127,33 @@
   box-shadow: 0 0 10px rgba(255, 216, 155, 0.95);
 }
 
+.langRow {
+  display: inline-flex;
+  gap: 1px;
+  padding: 0 4px;
+}
+.langBtn,
+.langOn {
+  min-width: 34px;
+  min-height: 34px;
+  padding: 0 6px;
+  background: transparent;
+  border: 1px solid transparent;
+  color: #a98b5f;
+  font-family: var(--font-ticket);
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  cursor: pointer;
+}
+.langBtn:hover {
+  color: #f6c98f;
+}
+.langOn {
+  color: #140b0d;
+  background: #e0b56a;
+  border-color: #e0b56a;
+}
+
 /* ---------------- Stage ---------------- */
 .wrap {
   position: relative;
@@ -148,6 +175,10 @@
   /* keep each act's inner z-index layers inside their own stacking
      context, so a later act always paints above an earlier one */
   isolation: isolate;
+  /* smooth out scroll-driven opacity changes; composited only */
+  transition: opacity 90ms linear;
+  will-change: opacity, transform;
+  contain: paint;
 }
 .stage > section[data-active="true"] {
   pointer-events: auto;
@@ -952,6 +983,11 @@
   height: 100vh;
   opacity: 1 !important;
   transform: none !important;
+}
+[data-calm="true"] .stage > section {
+  transition: none !important;
+  contain: none;
+  will-change: auto;
 }
 [data-calm="true"] .stage::before,
 [data-calm="true"] .stage::after {

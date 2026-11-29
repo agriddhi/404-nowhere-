@@ -5,6 +5,7 @@ import { seedFromPath, type PathSeed } from "@/lib/pathSeed";
 import { useScrollProgress } from "@/hooks/useScrollProgress";
 import { createEngine, type AudioEngine } from "@/lib/audio";
 import { didYouMean } from "@/lib/fuzzy";
+import { t, LOCALES, LOCALE_LABELS, LOCALE_NAMES, type Locale } from "@/lib/i18n";
 import { downloadTicket } from "@/lib/ticket";
 import { greetingFor, readVisitCount } from "@/lib/visits";
 import StationArt from "./StationArt";
@@ -37,6 +38,7 @@ export default function Journey() {
   const [suggestion, setSuggestion] = useState<string | null>(null);
   const [visitCount, setVisitCount] = useState(0);
   const [calm, setCalm] = useState(false);
+  const [locale, setLocale] = useState<Locale>("en");
   const [watchClicks, setWatchClicks] = useState(0);
   const [secret, setSecret] = useState(false);
   const engineRef = useRef<AudioEngine | null>(null);
@@ -58,6 +60,26 @@ export default function Journey() {
     mq.addEventListener("change", apply);
     return () => mq.removeEventListener("change", apply);
   }, []);
+
+  // locale: remember on device, reflect on <html lang>
+  useEffect(() => {
+    try {
+      const saved = window.localStorage.getItem("t404.locale");
+      if (saved && (LOCALES as string[]).includes(saved)) setLocale(saved as Locale);
+    } catch {
+      /* ignore */
+    }
+  }, []);
+  const changeLocale = (l: Locale) => {
+    setLocale(l);
+    try {
+      window.localStorage.setItem("t404.locale", l);
+    } catch {
+      /* ignore */
+    }
+    document.documentElement.lang = l;
+    setAnnouncement(t(l, "home"));
+  };
 
   // Read the broken path only after mount — never during SSR.
   useEffect(() => {
@@ -217,7 +239,7 @@ export default function Journey() {
       {/* Fixed HUD — always on screen, present in SSR HTML */}
       <nav className={styles.hud} aria-label="Station controls">
         <a className={styles.hudBtn} href="/" onClick={goBack}>
-          ← Back
+          {t(locale, "back")}
         </a>
         <span className={styles.actMarkers} aria-hidden="true">
           {actNames.map((name, i) => (
@@ -251,10 +273,24 @@ export default function Journey() {
           onClick={toggleSound}
           aria-pressed={soundOn}
         >
-          {soundOn ? "Sound: on" : "Sound: off"}
+          {soundOn ? t(locale, "soundOn") : t(locale, "soundOff")}
         </button>
+        <span className={styles.langRow} role="group" aria-label={t(locale, "lang")}>
+          {LOCALES.map((l) => (
+            <button
+              key={l}
+              className={l === locale ? styles.langOn : styles.langBtn}
+              aria-pressed={l === locale}
+              aria-label={LOCALE_NAMES[l]}
+              title={LOCALE_NAMES[l]}
+              onClick={() => changeLocale(l)}
+            >
+              {LOCALE_LABELS[l]}
+            </button>
+          ))}
+        </span>
         <a className={styles.hudBtn} id="escape" href="/">
-          Take me home
+          {t(locale, "home")}
         </a>
       </nav>
 
@@ -296,38 +332,37 @@ export default function Journey() {
               </div>
 
               <h1 className={styles.headline}>
-                This destination does not exist.
+                {t(locale, "headline")}
               </h1>
               <p className={styles.explain}>
-                The page you asked for was never built — or the line closed
-                before it opened. Nothing is wrong with you; the address is.
+                {t(locale, "explain")}
               </p>
 
               <div className={styles.actions}>
                 <a className={styles.btnPrimary} href="/">
-                  Take me home
+                  {t(locale, "home")}
                 </a>
                 <a className={styles.btnGhost} href="/" onClick={goBack}>
-                  Go back
+                  {t(locale, "goBack")}
                 </a>
               </div>
 
               {suggestion && (
                 <p className={styles.suggest}>
-                  Did you mean{" "}
+                  {t(locale, "didYouMean")}{" "}
                   <a className={styles.suggestLink} href={suggestion}>
                     {suggestion}
                   </a>
                   ?
                   <span className={styles.suggestSub}>
-                    — a real place. This one did not make it.
+                    {t(locale, "suggestSub")}
                   </span>
                 </p>
               )}
 
               <div className={styles.cueRow}>
                 <span className={styles.cueRule} aria-hidden="true" />
-                <span>The journey continues below</span>
+                <span>{t(locale, "journeyContinues")}</span>
                 <span className={styles.cueArrow} aria-hidden="true">
                   ↓
                 </span>
@@ -492,7 +527,7 @@ export default function Journey() {
 
           <p className={styles.arrivalEyebrow}>Arrived · 04:04 · dawn</p>
           <h2 className={styles.arrivalTitle}>
-            You have arrived at the only station that was ever really yours.
+            {t(locale, "arrived")}
           </h2>
           <p className={styles.arrivalSub}>
             The address you asked for was never built — but the way home is one
@@ -510,7 +545,7 @@ export default function Journey() {
 
           <div className={styles.actions}>
             <a className={styles.btnPrimary} href="/">
-              Take me home
+              {t(locale, "home")}
             </a>
             <button className={styles.btnGhost} onClick={rideAgain}>
               Ride again

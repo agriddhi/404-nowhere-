@@ -41,6 +41,18 @@ export default function Credits() {
         </p>
       </section>
 
+      <section className={styles.sect}>
+        <h2 className={styles.h2}>Side quests on this line</h2>
+        <ol className={styles.quests}>
+          <li><strong>01 · The guestbook of the lost.</strong> Leave a note for the next person who gets lost — on a local-first corkboard at <a href="/guestbook">/guestbook</a>.</li>
+          <li><strong>02 · It knows the way back.</strong> A near-miss address is matched against real routes and offered back — never an automatic redirect.</li>
+          <li><strong>03 · Sound, with a mute.</strong> An ambient hum, a wood creak, a rail rhythm, a quiet dial-up scream, on WebAudio. <strong>Silent by default</strong>, visible mute, <kbd>M</kbd> shortcut, pauses on hidden tab.</li>
+          <li><strong>04 · Works offline.</strong> A minimal service worker caches the shell + archive + a self-contained offline 404; the line still shows up when the network is gone.</li>
+          <li><strong>05 · A secret for the curious.</strong> Four clicks on the conductor's pocket watch. A console riddle. A hidden ghost-run. A token chase. The always-available escape.</li>
+          <li><strong>06 · Lost in three languages.</strong> English, Français, Español — switch in the header; the way home is always translated.</li>
+        </ol>
+      </section>
+
       <p className={styles.footnote}>
         The 4:04 to Nowhere · Transmission #002 · haX.baby 404 Hackathon
       </p>

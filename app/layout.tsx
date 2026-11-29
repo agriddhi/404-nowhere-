@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Crimson_Pro, IM_Fell_English, Special_Elite } from "next/font/google";
 import "./globals.css";
+import PWARegister from "./PWARegister";
 
 const fell = IM_Fell_English({
   weight: "400",
@@ -42,6 +43,7 @@ export default function RootLayout({
           Skip to Take me home
         </a>
         {children}
+        <PWARegister />
       </body>
     </html>
   );

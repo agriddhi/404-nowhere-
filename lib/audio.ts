@@ -136,6 +136,8 @@ export function createEngine(): AudioEngine {
       master.connect(ctx.destination);
       build();
       master.gain.exponentialRampToValueAtTime(0.22, ctx.currentTime + FADE);
+      // side quest 03 flourish: a short dial-up "scream" once, then ambient
+      dialupScream(ctx, master, ctx.currentTime + FADE + 0.05);
     },
     stop() {
       if (!ctx || !master) return;
@@ -160,4 +162,65 @@ export function createEngine(): AudioEngine {
       master = null;
     },
   };
+}
+
+/**
+ * Synthesised dial-up "scream": a cluster of detuned saw/square voices
+ * sweeping through the modem band plus a hiss burst. Short, modest
+ * volume, no sudden spike. Plays once when sound is switched on.
+ */
+function dialupScream(ctx: AudioContext, dest: GainNode, at: number) {
+  const t = at;
+  const end = t + 1.1;
+  const bus = ctx.createGain();
+  bus.gain.setValueAtTime(0.0001, t);
+  bus.gain.exponentialRampToValueAtTime(0.09, t + 0.05);
+  bus.gain.setValueAtTime(0.09, end - 0.12);
+  bus.gain.exponentialRampToValueAtTime(0.0001, end);
+  bus.connect(dest);
+
+  const voices = [
+    { type: "square" as OscillatorType, f0: 180, f1: 1500, detune: 0 },
+    { type: "sawtooth" as OscillatorType, f0: 320, f1: 1750, detune: 12 },
+    { type: "sawtooth" as OscillatorType, f0: 300, f1: 980, detune: -14 },
+  ];
+  for (const v of voices) {
+    const o = ctx.createOscillator();
+    o.type = v.type;
+    o.frequency.setValueAtTime(v.f0, t);
+    o.frequency.linearRampToValueAtTime(v.f1, t + 0.55);
+    o.frequency.linearRampToValueAtTime(v.f1 * 0.8, end - 0.2);
+    o.detune.setValueAtTime(v.detune, t);
+    const w = ctx.createOscillator();
+    w.frequency.value = 11 + v.detune;
+    const wg = ctx.createGain();
+    wg.gain.value = 35;
+    w.connect(wg).connect(o.frequency);
+    const bp = ctx.createBiquadFilter();
+    bp.type = "bandpass";
+    bp.frequency.value = 1500;
+    bp.Q.value = 0.9;
+    o.connect(bp).connect(bus);
+    o.start(t);
+    o.stop(end);
+    w.start(t);
+    w.stop(end);
+  }
+
+  const noise = ctx.createBufferSource();
+  const len = Math.floor(ctx.sampleRate * 1.0);
+  const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+  const data = buf.getChannelData(0);
+  for (let i = 0; i < len; i++) data[i] = (Math.random() * 2 - 1) * 0.6;
+  noise.buffer = buf;
+  const hp = ctx.createBiquadFilter();
+  hp.type = "highpass";
+  hp.frequency.value = 1800;
+  const ng = ctx.createGain();
+  ng.gain.setValueAtTime(0.0001, t);
+  ng.gain.linearRampToValueAtTime(0.05, t + 0.2);
+  ng.gain.linearRampToValueAtTime(0.0001, end);
+  noise.connect(hp).connect(ng).connect(bus);
+  noise.start(t);
+  noise.stop(end);
 }
