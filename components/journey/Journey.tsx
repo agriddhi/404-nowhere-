@@ -4,6 +4,8 @@ import { useEffect, useRef, useState } from "react";
 import { seedFromPath, type PathSeed } from "@/lib/pathSeed";
 import { useScrollProgress } from "@/hooks/useScrollProgress";
 import Tunnel from "./Tunnel";
+import DarkCarriage from "./DarkCarriage";
+import DoorChain from "./DoorChain";
 import styles from "./Journey.module.css";
 
 /** SSR-safe neutral seed: renders "THIS LINE" until the real path is read post-mount. */
@@ -12,7 +14,7 @@ const NEUTRAL_SEED = seedFromPath("");
 /** Fine-grained scroll segments (the fogged window owns its own segment). */
 const SEGMENTS = [0.14, 0.3, 0.36, 0.44, 0.64, 0.78, 0.94];
 /** Which scene each segment renders. */
-const SEGMENT_TO_SCENE = [0, 1, 2, 3, 3, 3, 3, 3];
+const SEGMENT_TO_SCENE = [0, 1, 2, 3, 3, 3, 4, 5];
 const FOG_SEGMENT = 4;
 
 export default function Journey() {
@@ -23,6 +25,7 @@ export default function Journey() {
   const [segment, setSegment] = useState(0);
   const [punched, setPunched] = useState(false);
   const [announcement, setAnnouncement] = useState("");
+  const [arrived, setArrived] = useState(false);
   const [tokens, setTokens] = useState({
     window: false,
     runner: false,
@@ -61,7 +64,42 @@ export default function Journey() {
     setAnnouncement("Token found: the fogged window.");
   };
 
-  const actNames = ["Platform", "Carriage", "Light", "Tunnel"];
+  const grantKeyToken = () => {
+    setTokens((t) => ({ ...t, key: true }));
+    setAnnouncement("Token found: the brass key.");
+  };
+
+  const skipToEnd = () => {
+    setTokens({ window: true, key: true, runner: true });
+    setAnnouncement(
+      "The ghosts have been bribed. Do not ask with what. The door is open.",
+    );
+  };
+
+  const arrive = () => {
+    setArrived(true);
+    setAnnouncement(
+      "You have arrived at the only station that was ever really yours.",
+    );
+  };
+
+  const scrollToP = (p: number) => {
+    const wrap = wrapRef.current;
+    if (!wrap) return;
+    const total = wrap.offsetHeight - window.innerHeight;
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    window.scrollTo({
+      top: p * total,
+      behavior: reduce ? "auto" : "smooth",
+    });
+  };
+
+  const rideAgain = () => {
+    setArrived(false);
+    scrollToP(0);
+  };
+
+  const actNames = ["Platform", "Carriage", "Light", "Tunnel", "Dark", "Door"];
 
   return (
     <>
@@ -254,8 +292,59 @@ export default function Journey() {
                 : "Outside, the archive of the line slides past."}
             </p>
           </section>
+
+          {/* ============ ACT 5 · DARK CARRIAGE ============ */}
+          <section
+            className={styles.sceneDark}
+            aria-hidden={act !== 4}
+            data-active={act === 4}
+            inert={act !== 4}
+          >
+            <DarkCarriage
+              seed={seed}
+              hasKey={tokens.key}
+              onKeyToken={grantKeyToken}
+            />
+          </section>
+
+          {/* ============ ACT 6 · DOOR & CHAIN ============ */}
+          <section
+            className={styles.sceneDoor}
+            aria-hidden={act !== 5}
+            data-active={act === 5}
+            inert={act !== 5}
+          >
+            <DoorChain
+              tokens={tokens}
+              onSkip={skipToEnd}
+              onArrive={arrive}
+              scrollToP={scrollToP}
+            />
+          </section>
         </div>
       </div>
+
+      {/* ============ ARRIVAL ============ */}
+      {arrived && (
+        <div className={styles.arrival} role="region" aria-label="Arrival">
+          <p className={styles.arrivalEyebrow}>Arrived · dawn</p>
+          <h2 className={styles.arrivalTitle}>
+            You have arrived at the only station that was ever really yours.
+          </h2>
+          <p className={styles.arrivalSub}>
+            The line is quiet now. The address you asked for was never built —
+            but you know the way home, and it is only one step long.
+          </p>
+          <div className={styles.actions}>
+            <a className={styles.btnPrimary} href="/">
+              Take me home
+            </a>
+            <button className={styles.btnGhost} onClick={rideAgain}>
+              Ride again
+            </button>
+          </div>
+        </div>
+      )}
 
       <p className={styles.srOnly} role="status" aria-live="polite">
         {announcement}

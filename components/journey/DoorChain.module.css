@@ -1,0 +1,146 @@
+/* ============ Act 6 · THE DOOR & THE CHAIN ============ */
+
+.doorway {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 22px;
+  padding: 84px 20px 28px;
+  text-align: center;
+  background: linear-gradient(180deg, #060405, var(--blackout) 55%);
+}
+
+.panel {
+  position: relative;
+  width: min(420px, 86vw);
+  padding: 26px 22px 24px;
+  background: var(--soot);
+  border: 1px solid rgba(241, 230, 214, 0.3);
+  box-shadow: inset 0 0 50px rgba(0, 0, 0, 0.85);
+}
+.panel[data-open="true"] {
+  border-color: rgba(157, 255, 122, 0.55);
+  box-shadow:
+    inset 0 0 50px rgba(0, 0, 0, 0.85),
+    0 0 30px rgba(157, 255, 122, 0.25);
+}
+.keyhole {
+  width: 18px;
+  height: 30px;
+  margin: 0 auto 14px;
+  background: #000;
+  clip-path: polygon(50% 0, 78% 34%, 70% 55%, 70% 100%, 30% 100%, 30% 55%, 22% 34%);
+  box-shadow: 0 0 12px rgba(157, 255, 122, 0.35);
+}
+.panel[data-open="true"] .keyhole {
+  background: var(--phosphor);
+  box-shadow: 0 0 18px rgba(157, 255, 122, 0.9);
+}
+.panelText {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: clamp(16px, 4.2vw, 20px);
+  color: var(--bone);
+  margin: 0;
+}
+
+.chainArea {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+.holdBtn {
+  --hold: 0;
+  position: relative;
+  min-height: 56px;
+  min-width: min(320px, 84vw);
+  padding: 0 24px;
+  background: var(--smoke);
+  color: var(--bone);
+  border: 1px solid var(--brass);
+  font-family: var(--font-ticket);
+  font-size: 15px;
+  cursor: pointer;
+  overflow: hidden;
+  touch-action: none;
+  user-select: none;
+}
+.holdBtn::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  height: 4px;
+  width: calc(var(--hold) * 100%);
+  background: var(--phosphor);
+}
+.holdBtn:hover {
+  border-color: var(--phosphor);
+}
+.holdLabel {
+  position: relative;
+  z-index: 1;
+}
+.fine {
+  font-family: var(--font-ticket);
+  font-size: 12px;
+  color: var(--gaslight);
+  margin: 0;
+}
+
+.locked {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  align-items: center;
+}
+.missingTitle {
+  font-family: var(--font-ticket);
+  font-size: 13px;
+  letter-spacing: 0.2em;
+  color: var(--ink);
+  margin: 0;
+  text-transform: uppercase;
+}
+.missingList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  align-items: center;
+}
+.jumpBtn {
+  min-height: 44px;
+  padding: 0 16px;
+  background: transparent;
+  color: var(--bone);
+  border: 1px dashed rgba(241, 230, 214, 0.45);
+  font-family: var(--font-ticket);
+  font-size: 13px;
+  cursor: pointer;
+}
+.jumpBtn:hover {
+  border-color: var(--phosphor);
+  color: var(--phosphor);
+}
+
+.skipBtn {
+  min-height: 44px;
+  padding: 0 16px;
+  background: transparent;
+  color: var(--gaslight);
+  border: 1px solid rgba(232, 165, 75, 0.5);
+  font-family: var(--font-ticket);
+  font-size: 13px;
+  cursor: pointer;
+}
+.skipBtn:hover {
+  border-color: var(--gaslight);
+  background: rgba(232, 165, 75, 0.1);
+}

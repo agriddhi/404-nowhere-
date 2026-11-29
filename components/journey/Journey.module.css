@@ -498,6 +498,65 @@
   box-shadow: 0 0 8px rgba(184, 134, 59, 0.9);
 }
 
+/* ---------------- ACT 5 · DARK & ACT 6 · DOOR ---------------- */
+.sceneDark {
+  opacity: clamp(0, calc((var(--p) - 0.765) * 30), 1);
+}
+.sceneDoor {
+  opacity: clamp(0, calc((var(--p) - 0.925) * 30), 1);
+}
+
+/* ---------------- ARRIVAL ---------------- */
+.arrival {
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 14px;
+  padding: 32px 22px;
+  background: linear-gradient(180deg, #2a1c14 0%, var(--blackout) 45%),
+    radial-gradient(ellipse at 50% 100%, rgba(246, 201, 143, 0.5), transparent 60%);
+  animation: arrivalIn 1.2s var(--ease-calm) both;
+}
+@keyframes arrivalIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+.arrivalEyebrow {
+  font-family: var(--font-ticket);
+  font-size: 11px;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: var(--dawn);
+  margin: 0;
+}
+.arrivalTitle {
+  font-family: var(--font-display);
+  font-size: clamp(24px, 6vw, 38px);
+  max-width: 22ch;
+  color: var(--bone);
+  margin: 0;
+}
+.arrivalSub {
+  font-size: clamp(15px, 4vw, 17px);
+  max-width: 46ch;
+  color: var(--bone);
+  margin: 0 0 12px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .arrival {
+    animation: none;
+  }
+}
+
 /* ---------------- utilities ---------------- */
 .srOnly {
   position: absolute;
