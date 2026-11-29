@@ -6,6 +6,7 @@ import { useScrollProgress } from "@/hooks/useScrollProgress";
 import { createEngine, type AudioEngine } from "@/lib/audio";
 import { didYouMean } from "@/lib/fuzzy";
 import { downloadTicket } from "@/lib/ticket";
+import { greetingFor, readVisitCount } from "@/lib/visits";
 import Tunnel from "./Tunnel";
 import DarkCarriage from "./DarkCarriage";
 import DoorChain from "./DoorChain";
@@ -31,6 +32,7 @@ export default function Journey() {
   const [arrived, setArrived] = useState(false);
   const [soundOn, setSoundOn] = useState(false);
   const [suggestion, setSuggestion] = useState<string | null>(null);
+  const [visitCount, setVisitCount] = useState(0);
   const [watchClicks, setWatchClicks] = useState(0);
   const [secret, setSecret] = useState(false);
   const engineRef = useRef<AudioEngine | null>(null);
@@ -57,6 +59,8 @@ export default function Journey() {
     // side quest 02: does this look like a near-miss of a real route?
     const guess = didYouMean(raw);
     if (guess && guess.path !== "/") setSuggestion(guess.path);
+
+    setVisitCount(readVisitCount());
 
     // side quest 05: a message for whoever opens the console
     console.info(
@@ -328,6 +332,7 @@ export default function Journey() {
 
               <div className={styles.dialogue}>
                 <p className={styles.conductorName}>THE CONDUCTOR</p>
+                <p className={styles.line}>{greetingFor(visitCount)}</p>
                 <p className={styles.line}>
                   “Ticket, please. No — the other one. The one you do not know
                   you have.”
