@@ -19,10 +19,10 @@ import styles from "./Journey.module.css";
 /** SSR-safe neutral seed: renders "THIS LINE" until the real path is read post-mount. */
 const NEUTRAL_SEED = seedFromPath("");
 
-/** Fine-grained scroll segments (the fogged window owns its own segment). */
-const SEGMENTS = [0.14, 0.3, 0.36, 0.44, 0.64, 0.78, 0.94];
+/** Scroll segments. Fog + game each own a window; boundaries ascending. */
+const SEGMENTS = [0.15, 0.33, 0.36, 0.46, 0.56, 0.58, 0.82, 0.9];
 /** Which scene each segment renders. */
-const SEGMENT_TO_SCENE = [0, 1, 2, 3, 3, 3, 4, 5];
+const SEGMENT_TO_SCENE = [0, 1, 2, 3, 3, 3, 4, 5, 6];
 const FOG_SEGMENT = 4;
 
 export default function Journey() {
@@ -232,7 +232,15 @@ export default function Journey() {
     scrollToP(0);
   };
 
-  const actNames = ["Platform", "Carriage", "Light", "Tunnel", "Dark", "Door"];
+  const actNames = [
+    "Platform",
+    "Carriage",
+    "Light",
+    "Tunnel",
+    "Corridor",
+    "Dark",
+    "Door",
+  ];
 
   return (
     <>
@@ -298,7 +306,7 @@ export default function Journey() {
         className={styles.wrap}
         ref={wrapRef}
         data-calm={calm ? "true" : "false"}
-        style={{ ["--scenes" as string]: 9 } as React.CSSProperties}
+        style={{ ["--scenes" as string]: 10 } as React.CSSProperties}
       >
         <div className={styles.stage} ref={stageRef}>
           {/* ============ ACT 1 · PLATFORM ============ */}
@@ -472,12 +480,10 @@ export default function Journey() {
               The lamps go out one by one. Somewhere ahead, the tunnel keeps
               everything the web forgot.
             </p>
-            <div className={styles.runnerLayer}>
-              <div className={styles.runnerIn}>
-                <GhostRunner active={act === 3} onWin={grantRunnerToken} />
-              </div>
-            </div>
-            <Tunnel onWindowToken={grantWindowToken} />
+            <Tunnel
+              onWindowToken={grantWindowToken}
+              fogActive={fogActive}
+            />
             <p className={styles.tunnelCaption}>
               {seed.path
                 ? "Outside, the archive of the line slides past: everything you almost asked for."
@@ -485,12 +491,22 @@ export default function Journey() {
             </p>
           </section>
 
-          {/* ============ ACT 5 · DARK CARRIAGE ============ */}
+          {/* ============ ACT 5 · THE CORRIDOR (own full act) ============ */}
           <section
-            className={styles.sceneDark}
+            className={styles.sceneGame}
             aria-hidden={act !== 4}
             data-active={act === 4}
             inert={act !== 4}
+          >
+            <GhostRunner active={act === 4} onWin={grantRunnerToken} />
+          </section>
+
+          {/* ============ ACT 6 · DARK CARRIAGE ============ */}
+          <section
+            className={styles.sceneDark}
+            aria-hidden={act !== 5}
+            data-active={act === 5}
+            inert={act !== 5}
           >
             <DarkCarriage
               seed={seed}
@@ -499,12 +515,12 @@ export default function Journey() {
             />
           </section>
 
-          {/* ============ ACT 6 · DOOR & CHAIN ============ */}
+          {/* ============ ACT 7 · DOOR & CHAIN ============ */}
           <section
             className={styles.sceneDoor}
-            aria-hidden={act !== 5}
-            data-active={act === 5}
-            inert={act !== 5}
+            aria-hidden={act !== 6}
+            data-active={act === 6}
+            inert={act !== 6}
           >
             <DoorChain
               tokens={tokens}

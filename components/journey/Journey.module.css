@@ -212,7 +212,7 @@
 
 /* ---------------- ACT 1 · PLATFORM ---------------- */
 .scenePlatform {
-  opacity: clamp(0, calc((0.19 - var(--p)) * 11), 1);
+  opacity: clamp(0, calc((0.16 - var(--p)) * 12), 1);
 }
 
 .grain {
@@ -437,8 +437,8 @@
 /* ---------------- ACT 2 · CARRIAGE ---------------- */
 .sceneCarriage {
   opacity: calc(
-    clamp(0, calc((var(--p) - 0.1) * 12), 1) *
-      clamp(0, calc((0.36 - var(--p)) * 14), 1)
+    clamp(0, calc((var(--p) - 0.13) * 14), 1) *
+      clamp(0, calc((0.33 - var(--p)) * 16), 1)
   );
 }
 .carriageInterior {
@@ -684,8 +684,8 @@
 /* ---------------- ACT 4 · TUNNEL ---------------- */
 .sceneTunnel {
   opacity: calc(
-    clamp(0, calc((var(--p) - 0.345) * 25), 1) *
-      clamp(0, calc((0.8 - var(--p)) * 25), 1)
+    clamp(0, calc((var(--p) - 0.35) * 20), 1) *
+      clamp(0, calc((0.61 - var(--p)) * 22), 1)
   );
 }
 .tunnelSky {
@@ -707,6 +707,7 @@
   right: 16px;
   bottom: 12px;
   z-index: 3;
+  pointer-events: none;
   text-align: center;
   font-family: var(--font-ticket);
   font-size: 11px;
@@ -721,6 +722,7 @@
   left: 50%;
   top: 50%;
   transform: translate(-50%, -50%);
+  pointer-events: none;
   max-width: 32ch;
   text-align: center;
   font-family: var(--font-display);
@@ -733,7 +735,7 @@
   background: rgba(8, 7, 9, 0.78);
   border: 1px solid rgba(184, 134, 59, 0.4);
   z-index: 5;
-  opacity: calc(clamp(0, calc((var(--p) - 0.345) * 22), 1) * clamp(0, calc((0.5 - var(--p)) * 22), 1));
+  opacity: calc(clamp(0, calc((var(--p) - 0.36) * 22), 1) * clamp(0, calc((0.52 - var(--p)) * 22), 1));
 }
 
 /* ghost runner overlay in the tunnel */
@@ -751,12 +753,23 @@
   );
 }
 
-/* ---------------- ACT 5 · DARK & ACT 6 · DOOR ---------------- */
+/* ---------------- ACT 5 · THE CORRIDOR (own full act) ---------------- */
+.sceneGame {
+  opacity: calc(
+    clamp(0, calc((var(--p) - 0.58) * 18), 1) *
+      clamp(0, calc((0.84 - var(--p)) * 18), 1)
+  );
+}
+
+/* ---------------- ACT 6 · DARK & ACT 7 · DOOR ---------------- */
 .sceneDark {
-  opacity: clamp(0, calc((var(--p) - 0.765) * 30), 1);
+  opacity: calc(
+    clamp(0, calc((var(--p) - 0.82) * 22), 1) *
+      clamp(0, calc((0.9 - var(--p)) * 22), 1)
+  );
 }
 .sceneDoor {
-  opacity: clamp(0, calc((var(--p) - 0.925) * 30), 1);
+  opacity: clamp(0, calc((var(--p) - 0.9) * 22), 1);
 }
 
 /* ---------------- ARRIVAL ---------------- */
@@ -977,6 +990,7 @@
 [data-calm="true"] .sceneCarriage,
 [data-calm="true"] .sceneLight,
 [data-calm="true"] .sceneTunnel,
+[data-calm="true"] .sceneGame,
 [data-calm="true"] .sceneDark,
 [data-calm="true"] .sceneDoor {
   position: relative;

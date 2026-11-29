@@ -4,9 +4,9 @@
   position: absolute;
   inset: 0;
   background:
-    radial-gradient(ellipse at 22% 78%, rgba(60, 44, 30, 0.5), transparent 46%),
-    radial-gradient(ellipse at 78% 30%, rgba(44, 36, 30, 0.42), transparent 44%),
-    linear-gradient(180deg, #070506, #050405 60%, #030202);
+    radial-gradient(ellipse at 22% 78%, rgba(70, 50, 34, 0.55), transparent 48%),
+    radial-gradient(ellipse at 78% 30%, rgba(52, 42, 34, 0.5), transparent 46%),
+    linear-gradient(180deg, #0b0808, #080606 60%, #050404);
   overflow: hidden;
   touch-action: none;
 }
@@ -27,19 +27,20 @@
 .lantern {
   position: absolute;
   inset: 0;
+  z-index: 1;
   --lx: 50%;
   --ly: 58%;
   background:
     radial-gradient(
-      circle 300px at var(--lx) var(--ly),
-      rgba(255, 226, 178, 0.5),
-      rgba(232, 165, 75, 0.28) 32%,
-      rgba(232, 165, 75, 0.1) 55%,
-      transparent 76%
+      circle 320px at var(--lx) var(--ly),
+      rgba(255, 228, 184, 0.62),
+      rgba(232, 165, 75, 0.34) 32%,
+      rgba(232, 165, 75, 0.12) 56%,
+      transparent 78%
     );
   mix-blend-mode: screen;
   pointer-events: none;
-  transition: background 120ms linear;
+  transition: background 110ms linear;
 }
 /* the lamp body itself */
 .lantern::after {

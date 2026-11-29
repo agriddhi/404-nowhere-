@@ -1,112 +1,93 @@
 "use client";
 
-import { useRef } from "react";
+import { useEffect, useState } from "react";
 import styles from "./DoorChain.module.css";
 
-const HOLD_MS = 900;
+/**
+ * Act 7 · THE DOOR & THE CHAIN.
+ *
+ * Honest, clearly-guided escape. When the two required tokens are
+ * collected the brass door opens; the emergency chain is unmistakable.
+ * A single clear PULL takes you to arrival. Keyboard + pointer + no-JS
+ * fallback. A "Show me the way out" escape is always available so no
+ * one is ever trapped.
+ */
 
-export default function DoorChain({
-  tokens,
-  onSkip,
-  onArrive,
-  scrollToP,
-}: {
+type Props = {
   tokens: { window: boolean; key: boolean; runner: boolean };
   onSkip: () => void;
   onArrive: () => void;
   scrollToP: (p: number) => void;
-}) {
-  const btnRef = useRef<HTMLButtonElement>(null);
-  const rafRef = useRef<number | null>(null);
+};
 
-  const missing: { label: string; go: () => void }[] = [];
+export default function DoorChain({ tokens, onSkip, onArrive, scrollToP }: Props) {
+  const [pulled, setPulled] = useState(false);
+  const open = tokens.window && tokens.key;
+
+  const pull = () => {
+    if (pulled) return;
+    setPulled(true);
+    onArrive();
+  };
+
+  useEffect(() => {
+    if (!open) setPulled(false);
+  }, [open]);
+
+  const missing: { label: string; why: string; go: () => void }[] = [];
   if (!tokens.window)
     missing.push({
-      label: "the fogged window token",
+      label: "Wipe the fogged window",
+      why: "in the tunnel — find the token in the glass",
       go: () => scrollToP(0.5),
     });
   if (!tokens.key)
     missing.push({
-      label: "the brass key token",
+      label: "Find the brass key",
+      why: "in the dark carriage — it is hiding in plain sight",
       go: () => scrollToP(0.85),
     });
-  if (!tokens.runner)
-    missing.push({
-      label: "the ghost-run token (optional — the door opens without it)",
-      go: () => scrollToP(0.7),
-    });
-
-  const open = tokens.window && tokens.key;
-
-  const tick = (t0: number) => {
-    const el = btnRef.current;
-    if (!el) return;
-    const f = Math.min(1, (performance.now() - t0) / HOLD_MS);
-    el.style.setProperty("--hold", String(f));
-    if (f >= 1) {
-      stop();
-      onArrive();
-      return;
-    }
-    rafRef.current = requestAnimationFrame(() => tick(t0));
-  };
-
-  const start = () => {
-    if (rafRef.current || !open) return;
-    rafRef.current = requestAnimationFrame(() => tick(performance.now()));
-  };
-
-  const stop = () => {
-    if (rafRef.current) {
-      cancelAnimationFrame(rafRef.current);
-      rafRef.current = null;
-    }
-    btnRef.current?.style.setProperty("--hold", "0");
-  };
 
   return (
     <div className={styles.doorway}>
       <div className={styles.panel} data-open={open}>
         <div className={styles.keyhole} aria-hidden="true" />
+        <p className={styles.panelTitle}>
+          {open ? "The door is open" : "The door is locked"}
+        </p>
         <p className={styles.panelText}>
           {open
-            ? "The door yields. Behind it, the emergency chain hangs where it has always hung — warm, as if someone held it a moment ago."
-            : "A brass door stands in the dark, two locks empty. The line only opens for passengers who have collected what it dropped."}
+            ? "Two locks turn. The emergency chain hangs beside you. One pull, and you are let out."
+            : "A brass door stands in the dark. Two locks, both empty. The line only opens for passengers who have collected what it dropped."}
         </p>
       </div>
 
       {open ? (
         <div className={styles.chainArea}>
           <button
-            ref={btnRef}
-            className={styles.holdBtn}
-            onPointerDown={start}
-            onPointerUp={stop}
-            onPointerLeave={stop}
-            onPointerCancel={stop}
-            onKeyDown={(e) => {
-              if (e.key === " " || e.key === "Enter") {
-                e.preventDefault();
-                start();
-              }
-            }}
-            onKeyUp={stop}
-            onContextMenu={(e) => e.preventDefault()}
+            className={styles.pullBtn}
+            onClick={pull}
+            disabled={pulled}
+            aria-pressed={pulled}
           >
-            <span className={styles.holdLabel}>
-              Press and hold to pull the chain
+            <ChainSvg />
+            <span className={styles.pullLabel}>
+              {pulled ? "The chain is pulled…" : "Pull the chain"}
             </span>
           </button>
-          <p className={styles.fine}>Hold for a second. It is heavier than it looks.</p>
+          <p className={styles.fine}>
+            A single pull is enough. It opens onto dawn.
+          </p>
         </div>
       ) : (
         <div className={styles.locked}>
-          <p className={styles.missingTitle}>The door needs:</p>
+          <p className={styles.missingTitle}>To open, you need:</p>
           <ul className={styles.missingList}>
             {missing.map((m) => (
               <li key={m.label}>
                 <button className={styles.jumpBtn} onClick={m.go}>
-                  {m.label}
+                  <span className={styles.jumpLabel}>{m.label}</span>
+                  <span className={styles.jumpWhy}>{m.why}</span>
                 </button>
               </li>
             ))}
@@ -114,9 +95,37 @@ export default function DoorChain({
         </div>
       )}
 
-      <button className={styles.skipBtn} onClick={onSkip}>
-        Show me the way out →
+      {/* the honest escape — always here, never a trap */}
+      <button
+        className={styles.skipBtn}
+        onClick={() => {
+          onSkip();
+          onArrive();
+        }}
+      >
+        Can't find it? Show me the way out →
       </button>
     </div>
+  );
+}
+
+function ChainSvg() {
+  return (
+    <svg viewBox="0 0 24 96" className={styles.chain} aria-hidden="true">
+      <line x1="12" y1="0" x2="12" y2="8" stroke="#8a8f9c" strokeWidth="1.5" />
+      {[10, 22, 34, 46, 58, 70, 82].map((y, i) => (
+        <ellipse
+          key={i}
+          cx="12"
+          cy={y}
+          rx="4"
+          ry="6"
+          fill="none"
+          stroke={i % 2 ? "#b9c2cf" : "#8a8f9c"}
+          strokeWidth="2"
+        />
+      ))}
+      <line x1="12" y1="88" x2="12" y2="96" stroke="#8a8f9c" strokeWidth="1.5" />
+    </svg>
   );
 }

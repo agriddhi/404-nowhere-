@@ -24,8 +24,10 @@ const PLACEHOLDER_FRAMES = [
  */
 export default function Tunnel({
   onWindowToken,
+  fogActive = true,
 }: {
   onWindowToken: () => void;
+  fogActive?: boolean;
 }) {
   const [photos, setPhotos] = useState<Photo[] | null>(null);
   const [failed, setFailed] = useState<Set<string>>(new Set());
@@ -94,7 +96,7 @@ export default function Tunnel({
     const ro = new ResizeObserver(resize);
     if (canvas.parentElement) ro.observe(canvas.parentElement);
     return () => ro.disconnect();
-  }, [photos]);
+  }, [photos, fogActive]);
 
   function paintFog(ctx: CanvasRenderingContext2D, w: number, h: number) {
     ctx.save();
@@ -104,7 +106,7 @@ export default function Tunnel({
     ctx.restore();
     // base condensation: dim glass, not a white wall — the archive
     // behind must stay legible as a smudge of shapes and light.
-    ctx.fillStyle = "rgba(226, 233, 236, 0.52)";
+    ctx.fillStyle = "rgba(226, 233, 236, 0.42)";
     ctx.fillRect(0, 0, w, h);
     // uneven condensation
     for (let i = 0; i < 56; i++) {
@@ -255,8 +257,9 @@ export default function Tunnel({
 
             <div className={styles.glassReflection} aria-hidden="true" />
 
-            {/* fogged window interaction */}
-            <div className={styles.fogLayer}>
+            {/* fogged window interaction — only during its window */}
+            {fogActive && (
+              <div className={styles.fogLayer}>
               <canvas
                 ref={canvasRef}
                 className={styles.fogCanvas}
@@ -295,7 +298,8 @@ export default function Tunnel({
                 </div>
               </div>
             </div>
-          </div>
+          )}
+        </div>
 
           <div className={styles.mullion} aria-hidden="true" />
           <div className={styles.mullionV} aria-hidden="true" />
