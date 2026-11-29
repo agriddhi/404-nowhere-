@@ -1,11 +1,185 @@
+/* ============================================================
+   The journey — sticky stage, act scenes derived from --p
+   Native scroll only; every scene is a pure function of --p.
+   ============================================================ */
+
+/* ---------------- HUD (fixed, always visible) ---------------- */
+.hud {
+  position: fixed;
+  top: 8px;
+  left: 8px;
+  right: 8px;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  pointer-events: none;
+}
+.hud > * {
+  pointer-events: auto;
+}
+.hudBtn {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  padding: 0 14px;
+  background: rgba(18, 9, 12, 0.85);
+  border: 1px solid rgba(241, 230, 214, 0.35);
+  color: var(--bone);
+  font-family: var(--font-ticket);
+  font-size: 13px;
+  text-decoration: none;
+  backdrop-filter: blur(4px);
+}
+.hudBtn:hover {
+  border-color: var(--phosphor);
+  color: var(--phosphor);
+}
+.actMarkers {
+  display: flex;
+  gap: 10px;
+  padding: 6px 10px;
+  background: rgba(18, 9, 12, 0.7);
+  border: 1px solid rgba(241, 230, 214, 0.18);
+}
+.marker,
+.markerOn {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: rgba(241, 230, 214, 0.25);
+}
+.markerOn {
+  background: var(--phosphor);
+  box-shadow: 0 0 8px rgba(157, 255, 122, 0.8);
+}
+
+/* ---------------- Stage ---------------- */
+.wrap {
+  position: relative;
+  height: calc(var(--scenes, 9) * 100dvh);
+}
+.stage {
+  position: sticky;
+  top: 0;
+  height: 100dvh;
+  overflow: hidden;
+  --p: 0;
+  background: var(--blackout);
+}
+
+/* Every scene fills the stage; opacity/transform derive from --p. */
+.stage > section {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.stage > section[data-active="true"] {
+  pointer-events: auto;
+}
+
+/* ---------------- ACT 1 · PLATFORM ---------------- */
+.scenePlatform {
+  opacity: clamp(0, calc((0.17 - var(--p)) * 12), 1);
+  transform: translateY(calc(var(--p) * -16vh));
+}
+
+.lamp {
+  position: absolute;
+  top: -18vh;
+  right: 4vw;
+  width: 60vw;
+  height: 60vh;
+  background: radial-gradient(
+    ellipse at center,
+    rgba(232, 165, 75, 0.32),
+    rgba(232, 165, 75, 0.08) 45%,
+    transparent 70%
+  );
+  animation: flicker 5.5s infinite steps(1);
+}
+@keyframes flicker {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  41% {
+    opacity: 0.86;
+  }
+  43% {
+    opacity: 1;
+  }
+  71% {
+    opacity: 0.9;
+  }
+  73% {
+    opacity: 1;
+  }
+}
+
+.fog1,
+.fog2 {
+  position: absolute;
+  left: -50%;
+  width: 200%;
+  height: 42vh;
+  bottom: -8vh;
+  background: radial-gradient(
+      ellipse at 30% 60%,
+      rgba(95, 143, 132, 0.14),
+      transparent 60%
+    ),
+    radial-gradient(ellipse at 70% 40%, rgba(241, 230, 214, 0.07), transparent 55%);
+  animation: drift 90s linear infinite;
+}
+.fog2 {
+  bottom: 4vh;
+  height: 30vh;
+  opacity: 0.7;
+  animation-duration: 140s;
+  animation-direction: reverse;
+}
+@keyframes drift {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(12%);
+  }
+}
+
+.grain {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.5;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)' opacity='0.32'/%3E%3C/svg%3E");
+}
+
+.main {
+  position: relative;
+  z-index: 2;
+  height: 100%;
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 76px 20px 32px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  overflow-y: auto;
+}
+
+/* destination board — the signature element */
 .board {
   background: var(--soot);
   border: 1px solid rgba(241, 230, 214, 0.25);
-  box-shadow: inset 0 0 40px rgba(0, 0, 0, 0.8);
+  box-shadow: inset 0 0 40px rgba(0, 0, 0, 0.85);
   padding: 14px 16px 16px;
-  margin: 0 0 28px;
+  margin: 0 0 22px;
 }
-
 .boardLabel {
   font-family: var(--font-ticket);
   font-size: 10px;
@@ -13,16 +187,15 @@
   color: var(--verdigris);
   margin: 0 0 8px;
 }
-
 .boardDest {
   font-family: var(--font-display);
-  font-size: clamp(26px, 8vw, 44px);
+  font-size: clamp(26px, 7.5vw, 46px);
   letter-spacing: 0.08em;
+  line-height: 1.1;
   color: var(--bone);
   margin: 0;
   word-break: break-word;
 }
-
 .boardPath {
   font-family: var(--font-ticket);
   font-size: 13px;
@@ -30,7 +203,262 @@
   margin: 8px 0 0;
   word-break: break-all;
 }
+.flap {
+  display: inline-block;
+  animation: flapIn 0.5s var(--ease-calm) both;
+}
+@keyframes flapIn {
+  0% {
+    transform: rotateX(-90deg);
+    opacity: 0;
+  }
+  60% {
+    transform: rotateX(12deg);
+    opacity: 1;
+  }
+  100% {
+    transform: rotateX(0);
+    opacity: 1;
+  }
+}
 
+.code {
+  font-family: var(--font-display);
+  font-size: clamp(56px, 15vw, 92px);
+  line-height: 1;
+  color: var(--bone);
+  margin: 0;
+}
+.headline {
+  font-family: var(--font-display);
+  font-size: clamp(21px, 5.5vw, 30px);
+  color: var(--bone);
+  margin: 6px 0 14px;
+}
+.explain {
+  color: var(--bone);
+  margin: 0 0 24px;
+  max-width: 52ch;
+}
+.cue {
+  margin-top: 30px;
+  font-family: var(--font-ticket);
+  font-size: 13px;
+  color: var(--gaslight);
+}
+
+/* ---------------- Shared actions ---------------- */
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+}
+.btnPrimary,
+.btnGhost {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  padding: 0 22px;
+  font-family: var(--font-ticket);
+  font-size: 15px;
+  text-decoration: none;
+  cursor: pointer;
+  border-radius: 0;
+}
+.btnPrimary {
+  background: var(--bone);
+  color: var(--blackout);
+  border: 1px solid var(--bone);
+}
+.btnPrimary:hover:not(:disabled) {
+  background: var(--phosphor);
+  border-color: var(--phosphor);
+}
+.btnPrimary:disabled {
+  opacity: 0.75;
+  cursor: default;
+}
+.btnGhost {
+  background: transparent;
+  color: var(--bone);
+  border: 1px solid rgba(241, 230, 214, 0.4);
+}
+.btnGhost:hover {
+  border-color: var(--gaslight);
+  color: var(--gaslight);
+}
+
+/* ---------------- ACT 2 · CARRIAGE ---------------- */
+.sceneCarriage {
+  opacity: calc(
+    clamp(0, calc((var(--p) - 0.1) * 12), 1) *
+      clamp(0, calc((0.36 - var(--p)) * 14), 1)
+  );
+}
+.carriageInterior {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, #17100d 0%, var(--blackout) 70%);
+}
+.windowGlow {
+  position: absolute;
+  top: 8vh;
+  right: -6vw;
+  width: 44vw;
+  height: 46vh;
+  background: radial-gradient(
+    ellipse at center,
+    rgba(232, 165, 75, 0.2),
+    transparent 65%
+  );
+  transform: translateX(calc(var(--p) * -30vw));
+}
+.seatLine {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 26vh;
+  background: linear-gradient(180deg, transparent, rgba(184, 134, 59, 0.12));
+  border-top: 1px solid rgba(241, 230, 214, 0.15);
+}
+.carriageContent {
+  position: relative;
+  z-index: 2;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(16px, 4vw, 48px);
+  padding: 76px 20px 32px;
+  overflow-y: auto;
+}
+.conductor {
+  width: clamp(120px, 24vw, 210px);
+  flex: 0 0 auto;
+  filter: drop-shadow(0 8px 24px rgba(0, 0, 0, 0.6));
+}
+.dialogue {
+  max-width: 440px;
+}
+.conductorName {
+  font-family: var(--font-ticket);
+  font-size: 11px;
+  letter-spacing: 0.25em;
+  color: var(--verdigris);
+  margin: 0 0 8px;
+}
+.line {
+  font-family: var(--font-display);
+  font-size: clamp(18px, 4.5vw, 24px);
+  font-style: italic;
+  color: var(--bone);
+  margin: 0 0 20px;
+}
+.hint {
+  font-family: var(--font-ticket);
+  font-size: 13px;
+  color: var(--gaslight);
+  margin: 16px 0 0;
+}
+
+/* ticket */
+.ticket {
+  position: relative;
+  background: var(--smoke);
+  border: 1px dashed rgba(241, 230, 214, 0.5);
+  padding: 14px 16px 16px;
+  margin-bottom: 18px;
+  overflow: hidden;
+}
+.ticketTop {
+  font-family: var(--font-ticket);
+  font-size: 10px;
+  letter-spacing: 0.3em;
+  color: var(--verdigris);
+  margin: 0 0 6px;
+}
+.ticketDest {
+  font-family: var(--font-display);
+  font-size: clamp(22px, 6vw, 32px);
+  letter-spacing: 0.06em;
+  color: var(--bone);
+  margin: 0 0 8px;
+  word-break: break-word;
+}
+.ticketMeta {
+  font-family: var(--font-ticket);
+  font-size: 11px;
+  color: var(--brass);
+  margin: 2px 0 0;
+}
+.punchHole {
+  position: absolute;
+  top: 14px;
+  right: 16px;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--blackout);
+  box-shadow: inset 0 0 6px rgba(0, 0, 0, 0.9), 0 0 0 2px rgba(241, 230, 214, 0.35);
+  animation: flapIn 0.4s var(--ease-calm) both;
+}
+.stamp {
+  position: absolute;
+  right: 10px;
+  bottom: 8px;
+  font-family: var(--font-ticket);
+  font-size: 20px;
+  color: var(--ink);
+  border: 2px solid var(--ink);
+  padding: 1px 8px;
+  transform: rotate(-8deg);
+  opacity: 0.9;
+}
+
+/* ---------------- ACT 3 · WHITE LIGHT → DARK ---------------- */
+.sceneLight {
+  background: transparent;
+}
+.bloomWrap {
+  position: absolute;
+  inset: 0;
+  opacity: clamp(0, calc((var(--p) - 0.27) * 16), 1);
+}
+.bloomFill {
+  position: absolute;
+  inset: 0;
+  background: #f7efe2;
+  opacity: clamp(0, calc((0.44 - var(--p)) * 14), 1);
+}
+.darkVeil {
+  position: absolute;
+  inset: 0;
+  background: var(--blackout);
+  opacity: clamp(0, calc((var(--p) - 0.36) * 14), 1);
+}
+.tunnelAwait {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 76px 24px;
+  opacity: clamp(0, calc((var(--p) - 0.55) * 8), 1);
+}
+.tunnelText {
+  max-width: 34ch;
+  text-align: center;
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: clamp(18px, 4.5vw, 24px);
+  color: var(--bone);
+  margin: 0;
+}
+
+/* ---------------- utilities ---------------- */
 .srOnly {
   position: absolute;
   width: 1px;
@@ -41,4 +469,38 @@
   clip: rect(0 0 0 0);
   white-space: nowrap;
   border: 0;
+}
+
+/* ---------------- responsive ---------------- */
+@media (max-width: 640px) {
+  .carriageContent {
+    flex-direction: column;
+    justify-content: flex-start;
+    gap: 8px;
+    text-align: left;
+  }
+  .conductor {
+    width: 96px;
+    align-self: center;
+  }
+  .windowGlow {
+    width: 80vw;
+  }
+}
+@media (max-width: 380px) {
+  .main {
+    padding-left: 14px;
+    padding-right: 14px;
+  }
+}
+
+/* Reduced motion: kill flicker, drift, flap — opacity ramps are
+   scroll-driven (user-controlled) so the story still plays. */
+@media (prefers-reduced-motion: reduce) {
+  .lamp,
+  .fog1,
+  .fog2,
+  .flap {
+    animation: none !important;
+  }
 }
