@@ -22,7 +22,7 @@ const SPOTS: { name: Spot; x: number; y: number }[] = [
   { name: "floor boards", x: 44, y: 86 },
 ];
 
-/** Eerie but kind finds for the five wrong spots. */
+/** Eerie but kind finds for the wrong spots. */
 const TRINKETS: Record<Spot, string> = {
   "seat cushion": "A cold cup of tea, still faintly warm at the rim.",
   "luggage rack": "A child's glove. Left hand. Nobody claims it.",
@@ -31,6 +31,16 @@ const TRINKETS: Record<Spot, string> = {
   "ticket rack": "A roll of tickets for destinations that were never built.",
   "floor boards": "A coin, worn smooth. Heads on both sides.",
 };
+
+type Warmth = "burning hot" | "very warm" | "warm" | "cool" | "freezing cold";
+
+function warmthFor(d: number): Warmth {
+  if (d < 0.13) return "burning hot";
+  if (d < 0.23) return "very warm";
+  if (d < 0.36) return "warm";
+  if (d < 0.54) return "cool";
+  return "freezing cold";
+}
 
 export default function DarkCarriage({
   seed,
@@ -44,8 +54,13 @@ export default function DarkCarriage({
   const lightRef = useRef<HTMLDivElement>(null);
   const posRef = useRef({ x: 0.5, y: 0.55 });
   const [status, setStatus] = useState(
-    "The carriage is dark. Move the lantern to search.",
+    "The carriage is dark. Carry the lantern. Follow the warmth to find the key.",
   );
+  const [warmth, setWarmth] = useState<Warmth>("cool");
+  const [showHint, setShowHint] = useState(false);
+
+  const keyInfo =
+    SPOTS.find((s) => s.name === seed.keySpot) ?? SPOTS[0];
 
   const apply = () => {
     const el = lightRef.current;
@@ -54,10 +69,25 @@ export default function DarkCarriage({
     el.style.setProperty("--ly", `${posRef.current.y * 100}%`);
   };
 
+  const updateWarmth = () => {
+    const kx = keyInfo.x / 100;
+    const ky = keyInfo.y / 100;
+    const d = Math.hypot(posRef.current.x - kx, posRef.current.y - ky);
+    setWarmth(warmthFor(d));
+  };
+
   useEffect(() => {
     apply();
+    updateWarmth();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  // after a few seconds, nudge kindly toward the key
+  useEffect(() => {
+    if (hasKey) return;
+    const id = window.setTimeout(() => setShowHint(true), 6000);
+    return () => window.clearTimeout(id);
+  }, [hasKey]);
 
   const moveLight = (x: number, y: number) => {
     posRef.current = {
@@ -65,14 +95,13 @@ export default function DarkCarriage({
       y: Math.min(1, Math.max(0, y)),
     };
     apply();
+    updateWarmth();
   };
 
   const search = (spot: Spot) => {
     if (spot === seed.keySpot && !hasKey) {
       onKeyToken();
-      setStatus(
-        "Under the lamp you find: the brass key. The wall panel glows.",
-      );
+      setStatus("Under the lamp you find: the brass key. The door listens.");
       return;
     }
     if (spot === seed.keySpot && hasKey) {
@@ -100,18 +129,46 @@ export default function DarkCarriage({
         e.preventDefault();
       }}
     >
-      <div className={styles.lantern} ref={lightRef} aria-hidden="true" />
+      <div className={styles.lantern} ref={lightRef} aria-hidden="true">
+        <span className={styles.flame} />
+      </div>
       <div className={styles.silhouette} aria-hidden="true" />
 
       <p className={styles.hintLine}>
         “The lamp remembers what the dark forgets.” — Tab moves the lantern;
-        arrow keys carry it.
+        arrow keys carry it. Find the key; follow the warmth.
       </p>
+
+      {/* the new bit: a warmth meter + reward for the key hunt */}
+      <div className={styles.warmth} aria-hidden="true">
+        <span className={styles.warmthLabel}>{hasKey ? "key found" : warmth}</span>
+        <span className={styles.warmthTrack}>
+          <span
+            className={styles.warmthFill}
+            data-warmth={hasKey ? "burning hot" : warmth}
+          />
+        </span>
+      </div>
+
+      {hasKey && (
+        <div className={styles.keyReveal} aria-hidden="true">
+          <KeySvg />
+          <span>brass key</span>
+        </div>
+      )}
+
+      {showHint && !hasKey && (
+        <p className={styles.guidance} aria-hidden="true">
+          Try carrying the lamp toward what feels warmer… it is hiding in plain
+          sight. Look at the rings.
+        </p>
+      )}
 
       {SPOTS.map((s) => (
         <button
           key={s.name}
           className={styles.spot}
+          data-keyspot={s.name === seed.keySpot}
           style={{ left: `${s.x}%`, top: `${s.y}%` }}
           onFocus={() => moveLight(s.x / 100, s.y / 100)}
           onClick={() => search(s.name)}
@@ -120,11 +177,27 @@ export default function DarkCarriage({
       ))}
 
       <p className={styles.srOnly} role="status" aria-live="polite">
+        {hasKey ? "key found. " : `warmth ${warmth}. `}
         {status}
       </p>
       <p className={styles.visibleStatus} aria-hidden="true">
         {status}
       </p>
     </div>
+  );
+}
+
+function KeySvg() {
+  return (
+    <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
+      <circle cx="8" cy="12" r="5" fill="none" stroke="#e0b56a" strokeWidth="2.4" />
+      <path
+        d="M13 12 h9 M17 12 v4 M20 12 v3"
+        stroke="#e0b56a"
+        strokeWidth="2.4"
+        strokeLinecap="round"
+        fill="none"
+      />
+    </svg>
   );
 }

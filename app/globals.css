@@ -126,3 +126,29 @@ h3 {
     scroll-behavior: auto !important;
   }
 }
+
+/* ---- craft polish ---- */
+body { overscroll-behavior: contain; }
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 999;
+  pointer-events: none;
+  opacity: 0.4;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='.28'/%3E%3C/svg%3E");
+}
+::selection { background: #ff5c61; color: #12090c; }
+::-webkit-scrollbar { width: 11px; height: 11px; }
+::-webkit-scrollbar-thumb { background: #4a3a28; border-radius: 6px; border: 3px solid #12090c; }
+::-webkit-scrollbar-track { background: #0d0a09; }
+html { scrollbar-color: #4a3a28 #0d0a09; }
+:focus-visible { outline: 2px solid #9dff7a; outline-offset: 3px; border-radius: 3px; }
+h1, h2, h3, p { text-wrap: balance; }
+p { text-wrap: pretty; }
+a, button, [role="button"] { touch-action: manipulation; }
+a:not(.skip-link) { transition: color 0.18s ease, border-color 0.18s ease; }
+
+@media (prefers-reduced-motion: reduce) { body::after { opacity: 0.18; } }
+@media (prefers-contrast: more) { body::after { opacity: 0; } a { text-decoration: underline; } }
