@@ -231,7 +231,7 @@
   padding: 70px 20px 26px;
   display: flex;
   flex-direction: column;
-  justify-content: center;
+  justify-content: safe center;
   overflow-y: auto;
   scrollbar-width: none;
 }
