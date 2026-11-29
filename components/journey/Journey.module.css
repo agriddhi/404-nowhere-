@@ -462,6 +462,23 @@
 .sceneTunnel {
   opacity: clamp(0, calc((var(--p) - 0.345) * 25), 1);
 }
+.tunnelSky {
+  position: absolute;
+  inset: 0 0 42% 0;
+  background: linear-gradient(180deg, rgba(95, 143, 142, 0.14), transparent 70%);
+  transform: translateX(
+    calc(-1 * clamp(0, calc((var(--p) - 0.36) * 1.724), 1) * 2.2vw)
+  );
+}
+.tunnelGround {
+  position: absolute;
+  top: 42%;
+  bottom: 0;
+  background: linear-gradient(180deg, transparent, rgba(0, 0, 0, 0.6));
+  transform: translateX(
+    calc(-1 * clamp(0, calc((var(--p) - 0.36) * 1.724), 1) * 3.6vw)
+  );
+}
 .tunnelCaption {
   position: absolute;
   left: 16px;
@@ -496,6 +513,98 @@
   background: var(--brass);
   border-color: var(--brass);
   box-shadow: 0 0 8px rgba(184, 134, 59, 0.9);
+}
+
+/* moving rails — the train travels through the carriage */
+.railTop,
+.railBottom {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: rgba(241, 230, 214, 0.22);
+}
+.railTop {
+  top: 20vh;
+  transform: translateX(
+    calc(-1 * clamp(0, calc((var(--p) - 0.16) * 7.14), 1) * 100%)
+  );
+}
+.railBottom {
+  top: 30vh;
+  background: rgba(241, 230, 214, 0.13);
+  transform: translateX(
+    calc(-1 * clamp(0, calc((var(--p) - 0.17) * 7.14), 1) * 100%)
+  );
+}
+
+/* moving rails — the train travels through the carriage */
+.railTop,
+.railBottom {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: rgba(241, 230, 214, 0.22);
+}
+.railTop {
+  top: 20vh;
+  transform: translateX(
+    calc(-1 * clamp(0, calc((var(--p) - 0.16) * 7.14), 1) * 100%)
+  );
+}
+.railBottom {
+  top: 30vh;
+  background: rgba(241, 230, 214, 0.13);
+  transform: translateX(
+    calc(-1 * clamp(0, calc((var(--p) - 0.17) * 7.14), 1) * 100%)
+  );
+}
+
+/* ============ GHOST RUNNER OVERLAY (in the tunnel) ============ */
+.runnerLayer {
+  position: absolute;
+  inset: 0;
+}
+.runnerIn {
+  position: absolute;
+  inset: 0;
+  opacity: clamp(0, calc((var(--p) - 0.66) * 16), 1);
+}
+.runnerOut {
+  position: absolute;
+  inset: 0;
+  opacity: clamp(0, calc((0.75 - var(--p)) * 16), 1);
+}
+
+/* Calm / reduced-motion: scenes become plain linear panels — no
+   transforms, no animations, content always present, scroll = linear. */
+[data-calm="true"] .wrap {
+  height: auto;
+}
+[data-calm="true"] .stage {
+  position: static;
+  height: auto;
+}
+[data-calm="true"] .scenePlatform,
+[data-calm="true"] .sceneCarriage,
+[data-calm="true"] .sceneLight,
+[data-calm="true"] .sceneTunnel,
+[data-calm="true"] .sceneDark,
+[data-calm="true"] .sceneDoor {
+  position: relative;
+  height: 100vh;
+  opacity: 1 !important;
+  transform: none !important;
+}
+[data-calm="true"] .scenePlatform > *,
+[data-calm="true"] .sceneCarriage > *,
+[data-calm="true"] .sceneLight > *,
+[data-calm="true"] .sceneTunnel > *,
+[data-calm="true"] .sceneDark > *,
+[data-calm="true"] .sceneDoor > * {
+  animation: none !important;
+  transition: none !important;
 }
 
 /* ---------------- ACT 5 · DARK & ACT 6 · DOOR ---------------- */

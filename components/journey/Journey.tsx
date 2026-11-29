@@ -8,6 +8,7 @@ import { didYouMean } from "@/lib/fuzzy";
 import { downloadTicket } from "@/lib/ticket";
 import { greetingFor, readVisitCount } from "@/lib/visits";
 import Tunnel from "./Tunnel";
+import GhostRunner from "./GhostRunner";
 import DarkCarriage from "./DarkCarriage";
 import DoorChain from "./DoorChain";
 import styles from "./Journey.module.css";
@@ -33,6 +34,7 @@ export default function Journey() {
   const [soundOn, setSoundOn] = useState(false);
   const [suggestion, setSuggestion] = useState<string | null>(null);
   const [visitCount, setVisitCount] = useState(0);
+  const [calm, setCalm] = useState(false);
   const [watchClicks, setWatchClicks] = useState(0);
   const [secret, setSecret] = useState(false);
   const engineRef = useRef<AudioEngine | null>(null);
@@ -46,6 +48,14 @@ export default function Journey() {
   const fogActive = segment === FOG_SEGMENT;
 
   useScrollProgress(wrapRef, stageRef, SEGMENTS, setSegment);
+
+  useEffect(() => {
+    const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const apply = () => setCalm(mq.matches);
+    apply();
+    mq.addEventListener("change", apply);
+    return () => mq.removeEventListener("change", apply);
+  }, []);
 
   // Read the broken path only after mount — never during SSR.
   useEffect(() => {
@@ -158,6 +168,11 @@ export default function Journey() {
     setAnnouncement("Token found: the fogged window.");
   };
 
+  const grantRunnerToken = () => {
+    setTokens((t) => ({ ...t, runner: true }));
+    setAnnouncement("Token found: the corridor.");
+  };
+
   const grantKeyToken = () => {
     setTokens((t) => ({ ...t, key: true }));
     setAnnouncement("Token found: the brass key.");
@@ -244,6 +259,7 @@ export default function Journey() {
       <div
         className={styles.wrap}
         ref={wrapRef}
+        data-calm={calm ? "true" : "false"}
         style={{ ["--scenes" as string]: 9 } as React.CSSProperties}
       >
         <div className={styles.stage} ref={stageRef}>
@@ -326,6 +342,8 @@ export default function Journey() {
               <div className={styles.windowGlow} />
               <div className={styles.seatLine} />
             </div>
+            <div className={styles.railTop} aria-hidden="true" />
+            <div className={styles.railBottom} aria-hidden="true" />
 
             <div className={styles.carriageContent}>
               <Conductor />
@@ -415,6 +433,13 @@ export default function Journey() {
             data-active={act === 3}
             inert={act !== 3}
           >
+            <div className={styles.tunnelSky} aria-hidden="true" />
+            <div className={styles.tunnelGround} aria-hidden="true" />
+            <div className={styles.runnerLayer}>
+              <div className={styles.runnerIn}>
+                <GhostRunner onWin={grantRunnerToken} />
+              </div>
+            </div>
             <Tunnel onWindowToken={grantWindowToken} />
             <p className={styles.tunnelCaption}>
               {seed.path
