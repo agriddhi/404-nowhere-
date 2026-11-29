@@ -3,24 +3,36 @@
 import { useEffect, useRef, useState } from "react";
 import { seedFromPath, type PathSeed } from "@/lib/pathSeed";
 import { useScrollProgress } from "@/hooks/useScrollProgress";
+import Tunnel from "./Tunnel";
 import styles from "./Journey.module.css";
 
 /** SSR-safe neutral seed: renders "THIS LINE" until the real path is read post-mount. */
 const NEUTRAL_SEED = seedFromPath("");
 
-/** Act boundaries in scroll progress (fractions of total scroll). */
-const BOUNDARIES = [0.14, 0.3];
+/** Fine-grained scroll segments (the fogged window owns its own segment). */
+const SEGMENTS = [0.14, 0.3, 0.36, 0.44, 0.64, 0.78, 0.94];
+/** Which scene each segment renders. */
+const SEGMENT_TO_SCENE = [0, 1, 2, 3, 3, 3, 3, 3];
+const FOG_SEGMENT = 4;
 
 export default function Journey() {
   const wrapRef = useRef<HTMLDivElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
 
   const [seed, setSeed] = useState<PathSeed>(NEUTRAL_SEED);
-  const [act, setAct] = useState(0);
+  const [segment, setSegment] = useState(0);
   const [punched, setPunched] = useState(false);
   const [announcement, setAnnouncement] = useState("");
+  const [tokens, setTokens] = useState({
+    window: false,
+    runner: false,
+    key: false,
+  });
 
-  useScrollProgress(wrapRef, stageRef, BOUNDARIES, setAct);
+  const act = SEGMENT_TO_SCENE[segment];
+  const fogActive = segment === FOG_SEGMENT;
+
+  useScrollProgress(wrapRef, stageRef, SEGMENTS, setSegment);
 
   // Read the broken path only after mount — never during SSR.
   useEffect(() => {
@@ -44,7 +56,12 @@ export default function Journey() {
     setAnnouncement("The conductor punches your ticket: 4:04.");
   };
 
-  const actNames = ["Platform", "Carriage", "Tunnel"];
+  const grantWindowToken = () => {
+    setTokens((t) => ({ ...t, window: true }));
+    setAnnouncement("Token found: the fogged window.");
+  };
+
+  const actNames = ["Platform", "Carriage", "Light", "Tunnel"];
 
   return (
     <>
@@ -60,6 +77,24 @@ export default function Journey() {
               className={i === act ? styles.markerOn : styles.marker}
               title={name}
             />
+          ))}
+        </span>
+        <span className={styles.tokenRow}>
+          {(
+            [
+              ["window", tokens.window],
+              ["runner", tokens.runner],
+              ["key", tokens.key],
+            ] as const
+          ).map(([name, got]) => (
+            <span
+              key={name}
+              className={got ? styles.tokenGot : styles.tokenSlot}
+            >
+              <span className={styles.srOnly}>
+                {name} token: {got ? "found" : "not found"}
+              </span>
+            </span>
           ))}
         </span>
         <a className={styles.hudBtn} id="escape" href="/">
@@ -203,6 +238,21 @@ export default function Journey() {
                 everything the web forgot.
               </p>
             </div>
+          </section>
+
+          {/* ============ ACT 4 · TUNNEL ============ */}
+          <section
+            className={styles.sceneTunnel}
+            aria-hidden={act !== 3}
+            data-active={act === 3}
+            inert={act !== 3}
+          >
+            <Tunnel onWindowToken={grantWindowToken} />
+            <p className={styles.tunnelCaption}>
+              {seed.path
+                ? "Outside, the archive of the line slides past: everything you almost asked for."
+                : "Outside, the archive of the line slides past."}
+            </p>
           </section>
         </div>
       </div>

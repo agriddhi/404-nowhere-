@@ -8,16 +8,18 @@ import { useEffect, type RefObject } from "react";
  * stage every frame; scenes derive their opacity/transform from it in
  * CSS, so scrolling back up rewinds the story for free.
  *
- * React state is only touched when the act index changes.
+ * `onSegment` React state is only touched when the segment index
+ * changes (never per frame).
  */
 export function useScrollProgress(
   wrapRef: RefObject<HTMLDivElement | null>,
   stageRef: RefObject<HTMLDivElement | null>,
   boundaries: number[],
-  onActChange: (act: number) => void,
+  onSegment: (segment: number) => void,
 ) {
   useEffect(() => {
     let raf = 0;
+    let lastSegment = -1;
 
     const update = () => {
       raf = 0;
@@ -32,18 +34,20 @@ export function useScrollProgress(
 
       stage.style.setProperty("--p", p.toFixed(4));
 
-      let act = 0;
+      let segment = 0;
       for (let i = 0; i < boundaries.length; i++) {
-        if (p >= boundaries[i]) act = i + 1;
+        if (p >= boundaries[i]) segment = i + 1;
       }
-      onActChange(act);
+      if (segment !== lastSegment) {
+        lastSegment = segment;
+        onSegment(segment);
+      }
     };
 
     const requestUpdate = () => {
       if (!raf) raf = requestAnimationFrame(update);
     };
 
-    // rAF-throttled passive scroll + resize; also run once on mount
     window.addEventListener("scroll", requestUpdate, { passive: true });
     window.addEventListener("resize", requestUpdate, { passive: true });
     update();

@@ -458,6 +458,46 @@
   margin: 0;
 }
 
+/* ---------------- ACT 4 · TUNNEL ---------------- */
+.sceneTunnel {
+  opacity: clamp(0, calc((var(--p) - 0.345) * 25), 1);
+}
+.tunnelCaption {
+  position: absolute;
+  left: 16px;
+  right: 16px;
+  bottom: 14px;
+  z-index: 3;
+  text-align: center;
+  font-family: var(--font-ticket);
+  font-size: 12px;
+  color: var(--gaslight);
+  margin: 0;
+  text-shadow: 0 1px 4px #000;
+}
+
+/* ---------------- tokens HUD ---------------- */
+.tokenRow {
+  display: flex;
+  gap: 7px;
+  padding: 9px 11px;
+  background: rgba(18, 9, 12, 0.7);
+  border: 1px solid rgba(241, 230, 214, 0.18);
+}
+.tokenSlot,
+.tokenGot {
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(184, 134, 59, 0.75);
+  background: transparent;
+}
+.tokenGot {
+  background: var(--brass);
+  border-color: var(--brass);
+  box-shadow: 0 0 8px rgba(184, 134, 59, 0.9);
+}
+
 /* ---------------- utilities ---------------- */
 .srOnly {
   position: absolute;
