@@ -57,7 +57,6 @@ export default function DarkCarriage({
     "The carriage is dark. Carry the lantern. Follow the warmth to find the key.",
   );
   const [warmth, setWarmth] = useState<Warmth>("cool");
-  const [showHint, setShowHint] = useState(false);
 
   const keyInfo =
     SPOTS.find((s) => s.name === seed.keySpot) ?? SPOTS[0];
@@ -81,13 +80,6 @@ export default function DarkCarriage({
     updateWarmth();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
-
-  // after a few seconds, nudge kindly toward the key
-  useEffect(() => {
-    if (hasKey) return;
-    const id = window.setTimeout(() => setShowHint(true), 6000);
-    return () => window.clearTimeout(id);
-  }, [hasKey]);
 
   const moveLight = (x: number, y: number) => {
     posRef.current = {
@@ -155,13 +147,6 @@ export default function DarkCarriage({
           <KeySvg />
           <span>brass key</span>
         </div>
-      )}
-
-      {showHint && !hasKey && (
-        <p className={styles.guidance} aria-hidden="true">
-          Try carrying the lamp toward what feels warmer… it is hiding in plain
-          sight. Look at the rings.
-        </p>
       )}
 
       {SPOTS.map((s) => (

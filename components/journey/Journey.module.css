@@ -754,11 +754,16 @@
 }
 
 /* ---------------- ACT 5 · THE CORRIDOR (own full act) ---------------- */
+/* the game is NOT scroll-faded: in or out, never half; can't be
+   squeezed by scrolling into it. */
 .sceneGame {
-  opacity: calc(
-    clamp(0, calc((var(--p) - 0.58) * 18), 1) *
-      clamp(0, calc((0.84 - var(--p)) * 18), 1)
-  );
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s ease;
+}
+.sceneGame[data-active="true"] {
+  opacity: 1;
+  pointer-events: auto;
 }
 
 /* ---------------- ACT 6 · DARK & ACT 7 · DOOR ---------------- */
