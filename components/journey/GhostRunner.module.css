@@ -1,9 +1,10 @@
-/* ============ Ghost runner overlay (in the tunnel) ============ */
+/* ============ The corridor — ghost runner ============ */
 
 .runner {
   position: absolute;
   inset: 0;
-  background: linear-gradient(180deg, #0b0809, var(--blackout));
+  background: #070607;
+  overflow: hidden;
 }
 
 .canvas {
@@ -12,38 +13,120 @@
   width: 100%;
   height: 100%;
   display: block;
+  cursor: pointer;
 }
 
-.runnerControls {
+.topHud {
   position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 14px;
+  top: 76px;
+  left: 18px;
   display: flex;
-  flex-direction: column;
   align-items: center;
-  gap: 10px;
-  z-index: 5;
+  gap: 14px;
+  z-index: 3;
+  pointer-events: none;
 }
-
 .candles {
-  font-size: 18px;
+  display: inline-flex;
+  gap: 5px;
+  font-size: 15px;
 }
-
-.distance {
-  position: absolute;
-  top: 10px;
-  right: 12px;
+.flame {
+  color: #f6c98f;
+  text-shadow: 0 0 10px rgba(246, 201, 143, 0.9);
+}
+.flameOut {
+  color: rgba(241, 230, 214, 0.16);
+}
+.metres {
   font-family: var(--font-ticket);
-  font-size: 13px;
-  color: var(--phosphor);
+  font-size: 11px;
+  letter-spacing: 0.16em;
+  color: #9dff7a;
 }
 
-.assist {
+.panel {
+  position: absolute;
+  left: 50%;
+  bottom: 12%;
+  transform: translateX(-50%);
+  width: min(420px, 88vw);
+  padding: 18px 20px 16px;
+  text-align: center;
+  background: linear-gradient(180deg, rgba(30, 22, 17, 0.96), rgba(12, 9, 8, 0.96));
+  border: 1px solid #4a3a28;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 216, 155, 0.16),
+    0 20px 50px rgba(0, 0, 0, 0.7);
+  z-index: 4;
+}
+.panelTitle {
+  font-family: var(--font-ticket);
+  font-size: 10px;
+  letter-spacing: 0.42em;
+  color: #e0b56a;
+  margin: 0 0 8px;
+}
+.panelBody {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: clamp(15px, 3.8vw, 18px);
+  line-height: 1.35;
+  color: #f1e6d6;
+  margin: 0 0 14px;
+}
+.panelBtns {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  justify-content: center;
+}
+.runBtn,
+.skipBtn {
+  min-height: 46px;
+  padding: 0 20px;
   font-family: var(--font-ticket);
   font-size: 12px;
-  color: var(--gaslight);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+.runBtn {
+  background: linear-gradient(180deg, #f6ead6, #dccdb4);
+  color: #140b0d;
+  border: 1px solid #7d6a4e;
+}
+.runBtn:hover {
+  background: linear-gradient(180deg, #b9f8a4, #7fe86a);
+}
+.skipBtn {
+  background: transparent;
+  color: #e8ddc9;
+  border: 1px solid rgba(241, 230, 214, 0.32);
+}
+.skipBtn:hover {
+  border-color: #e8a54b;
+  color: #f6c98f;
+}
+.keys {
+  margin: 12px 0 0;
+  font-family: var(--font-ticket);
+  font-size: 10px;
+  letter-spacing: 0.2em;
+  color: #a98b5f;
+}
+.liveHint {
+  position: absolute;
+  left: 50%;
+  bottom: 14px;
+  transform: translateX(-50%);
   margin: 0;
+  font-family: var(--font-ticket);
+  font-size: 10px;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: rgba(241, 230, 214, 0.55);
+  z-index: 3;
 }
 
 .srOnly {
@@ -59,8 +142,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .runnerControls {
-    position: absolute;
-    bottom: 14px;
+  .flame {
+    text-shadow: none;
   }
 }

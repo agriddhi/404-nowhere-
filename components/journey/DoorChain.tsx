@@ -70,8 +70,8 @@ export default function DoorChain({
         <div className={styles.keyhole} aria-hidden="true" />
         <p className={styles.panelText}>
           {open
-            ? "The panel yields. Behind it, the emergency chain hangs where it has always hung."
-            : "The wall panel is sealed. The keyhole has been waiting for you specifically."}
+            ? "The door yields. Behind it, the emergency chain hangs where it has always hung — warm, as if someone held it a moment ago."
+            : "A brass door stands in the dark, two locks empty. The line only opens for passengers who have collected what it dropped."}
         </p>
       </div>
 
@@ -115,7 +115,7 @@ export default function DoorChain({
       )}
 
       <button className={styles.skipBtn} onClick={onSkip}>
-        ? Show me the way out
+        Show me the way out →
       </button>
     </div>
   );

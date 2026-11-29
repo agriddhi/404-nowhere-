@@ -102,12 +102,14 @@ export default function Tunnel({
     ctx.globalCompositeOperation = "source-over";
     ctx.clearRect(0, 0, canvasRef.current!.width, canvasRef.current!.height);
     ctx.restore();
-    ctx.fillStyle = "rgba(233, 238, 240, 0.93)";
+    // base condensation: dim glass, not a white wall — the archive
+    // behind must stay legible as a smudge of shapes and light.
+    ctx.fillStyle = "rgba(226, 233, 236, 0.52)";
     ctx.fillRect(0, 0, w, h);
     // uneven condensation
-    for (let i = 0; i < 40; i++) {
-      const r = 30 + Math.random() * 90;
-      ctx.fillStyle = `rgba(255,255,255,${0.05 + Math.random() * 0.12})`;
+    for (let i = 0; i < 56; i++) {
+      const r = 26 + Math.random() * 110;
+      ctx.fillStyle = `rgba(255,255,255,${0.03 + Math.random() * 0.1})`;
       ctx.beginPath();
       ctx.arc(Math.random() * w, Math.random() * h, r, 0, Math.PI * 2);
       ctx.fill();
@@ -199,81 +201,107 @@ export default function Tunnel({
 
   return (
     <div className={styles.tunnel}>
-      <div className={styles.windowFrame}>
-        <div className={styles.strip} style={{ ["--tn" as string]: Math.max(frames.length, 6) }}>
-          {photos === null
-            ? null
-            : frames.length === 0
-              ? PLACEHOLDER_FRAMES.map((label, i) => (
-                  <figure key={i} className={styles.frame}>
-                    <div className={styles.placeholder} />
-                    <figcaption className={styles.caption} lang="en">
-                      {label}
-                    </figcaption>
-                  </figure>
-                ))
-              : frames.map((ph, i) => (
-                  <figure key={ph.file} className={styles.frame}>
-                    {failed.has(ph.file) ? (
-                      <div className={styles.placeholder} />
-                    ) : (
-                      // eslint-disable-next-line @next/next/no-img-element
-                      <img
-                        className={styles.photo}
-                        src={`/tunnel/${ph.file}`}
-                        alt={ph.alt || `Archive photograph ${i + 1}`}
-                        loading={i < 3 ? "eager" : "lazy"}
-                        decoding="async"
-                        onError={() =>
-                          setFailed((prev) => new Set(prev).add(ph.file))
-                        }
-                      />
-                    )}
-                    <figcaption className={styles.caption} lang="en">
-                      {ph.caption || "Archive, date unknown"}
-                    </figcaption>
-                  </figure>
-                ))}
-        </div>
-        <div className={styles.glassReflection} aria-hidden="true" />
+      <div className={styles.carriageWall} aria-hidden="true" />
 
-        {/* fogged window interaction */}
-        <div className={styles.fogLayer} aria-hidden="false">
-          <canvas
-            ref={canvasRef}
-            className={styles.fogCanvas}
-            onPointerDown={(e) => {
-              drawingRef.current = true;
-              (e.target as HTMLCanvasElement).setPointerCapture(e.pointerId);
-              brush(e.clientX, e.clientY);
-            }}
-            onPointerMove={(e) => {
-              if (drawingRef.current) brush(e.clientX, e.clientY);
-            }}
-            onPointerUp={() => {
-              drawingRef.current = false;
-              sampleProgress();
-            }}
-            onPointerLeave={() => {
-              drawingRef.current = false;
-            }}
-            style={{ touchAction: "none" }}
-          />
-          <div className={styles.fogHint}>
-            <p className={styles.fogText}>
-              {awarded
-                ? "Someone scratched a message from the other side: “THIRD WINDOW. TRUST THE FOG.”"
-                : "The glass has fogged over. Something is pressed against the other side of it."}
-            </p>
-            <div className={styles.fogActions}>
-              <button className={styles.wipeBtn} onClick={wipeSteps}>
-                Wipe the glass
-              </button>
-              <span className={styles.progressText} aria-hidden="true">
-                {Math.round(cleared * 100)}% clear
-              </span>
+      <div className={styles.windowShell}>
+        <div className={styles.windowHead} aria-hidden="true">
+          <span className={styles.windowHeadLabel}>The line, passing</span>
+          <span className={styles.windowHeadMeta}>13:04 · westward</span>
+        </div>
+
+        <div className={styles.windowFrame}>
+          <div className={styles.glass}>
+            <div
+              className={styles.strip}
+              style={{ ["--tn" as string]: Math.max(frames.length, 6) }}
+            >
+              {photos === null
+                ? null
+                : frames.length === 0
+                  ? PLACEHOLDER_FRAMES.map((label, i) => (
+                      <figure key={i} className={styles.frame}>
+                        <div className={styles.placeholder} />
+                        <figcaption className={styles.caption} lang="en">
+                          {label}
+                        </figcaption>
+                      </figure>
+                    ))
+                  : frames.map((ph, i) => (
+                      <figure key={ph.file} className={styles.frame}>
+                        {failed.has(ph.file) ? (
+                          <div className={styles.placeholder} />
+                        ) : (
+                          // eslint-disable-next-line @next/next/no-img-element
+                          <img
+                            className={styles.photo}
+                            src={`/tunnel/${ph.file}`}
+                            alt={ph.alt || `Archive photograph ${i + 1}`}
+                            loading={i < 3 ? "eager" : "lazy"}
+                            decoding="async"
+                            onError={() =>
+                              setFailed((prev) => new Set(prev).add(ph.file))
+                            }
+                          />
+                        )}
+                        <figcaption className={styles.caption} lang="en">
+                          {ph.caption || "Archive, date unknown"}
+                        </figcaption>
+                      </figure>
+                    ))}
+            </div>
+
+            <div className={styles.glassReflection} aria-hidden="true" />
+
+            {/* fogged window interaction */}
+            <div className={styles.fogLayer}>
+              <canvas
+                ref={canvasRef}
+                className={styles.fogCanvas}
+                role="img"
+                aria-label="A fogged carriage window. Wipe it clear to find something."
+                onPointerDown={(e) => {
+                  drawingRef.current = true;
+                  (e.target as HTMLCanvasElement).setPointerCapture(e.pointerId);
+                  brush(e.clientX, e.clientY);
+                }}
+                onPointerMove={(e) => {
+                  if (drawingRef.current) brush(e.clientX, e.clientY);
+                }}
+                onPointerUp={() => {
+                  drawingRef.current = false;
+                  sampleProgress();
+                }}
+                onPointerLeave={() => {
+                  drawingRef.current = false;
+                }}
+                style={{ touchAction: "none" }}
+              />
+              <div className={styles.fogHint}>
+                <p className={styles.fogText}>
+                  {awarded
+                    ? "Someone has scratched a message on the far side: “THIRD WINDOW. TRUST THE FOG.”"
+                    : "The glass has fogged over. Something is pressed against the other side of it."}
+                </p>
+                <div className={styles.fogActions}>
+                  <button className={styles.wipeBtn} onClick={wipeSteps}>
+                    Wipe the glass
+                  </button>
+                  <span className={styles.progressText} aria-hidden="true">
+                    {Math.round(cleared * 100)}% clear
+                  </span>
+                </div>
+              </div>
             </div>
           </div>
+
+          <div className={styles.mullion} aria-hidden="true" />
+          <div className={styles.mullionV} aria-hidden="true" />
+        </div>
+
+        <div className={styles.sill} aria-hidden="true">
+          <span className={styles.sillRule} />
+          <span className={styles.sillText}>carriage 4 · the line, passing</span>
+          <span className={styles.sillRule} />
         </div>
       </div>
 

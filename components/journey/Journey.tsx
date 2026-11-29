@@ -7,6 +7,8 @@ import { createEngine, type AudioEngine } from "@/lib/audio";
 import { didYouMean } from "@/lib/fuzzy";
 import { downloadTicket } from "@/lib/ticket";
 import { greetingFor, readVisitCount } from "@/lib/visits";
+import StationArt from "./StationArt";
+import FlapBoard from "./FlapBoard";
 import Tunnel from "./Tunnel";
 import GhostRunner from "./GhostRunner";
 import DarkCarriage from "./DarkCarriage";
@@ -270,33 +272,29 @@ export default function Journey() {
             data-active={act === 0}
             inert={act !== 0}
           >
-            <div className={styles.lamp} aria-hidden="true" />
+            <StationArt />
             <div className={styles.fog1} aria-hidden="true" />
             <div className={styles.fog2} aria-hidden="true" />
             <div className={styles.grain} aria-hidden="true" />
 
             <div className={styles.main}>
-              <p className="eyebrow">Night transmission · no response</p>
+              <p className={styles.kicker}>
+                <span className={styles.kickerRule} aria-hidden="true" />
+                <span>Transweb Railway · Service Notice Nº 404</span>
+                <span className={styles.kickerRule} aria-hidden="true" />
+              </p>
 
-              <div className={styles.board} aria-label="Destination board">
-                <p className={styles.boardLabel}>DESTINATION</p>
-                <p className={styles.boardDest}>
-                  {seed.destination.split("").map((ch, i) => (
-                    <span
-                      key={i}
-                      className={styles.flap}
-                      style={{ animationDelay: `${i * 45}ms` }}
-                    >
-                      {ch === " " ? "\u00A0" : ch}
-                    </span>
-                  ))}
+              <FlapBoard destination={seed.destination} path={seed.path} />
+
+              <div className={styles.codeRow}>
+                <p className={styles.code} aria-hidden="true">
+                  404
                 </p>
-                <p className={styles.boardPath}>
-                  requested: {seed.path || "—"}
-                </p>
+                <span className={styles.stampMark} aria-hidden="true">
+                  NOT FOUND
+                </span>
               </div>
 
-              <p className={styles.code}>404</p>
               <h1 className={styles.headline}>
                 This destination does not exist.
               </h1>
@@ -327,7 +325,13 @@ export default function Journey() {
                 </p>
               )}
 
-              <p className={styles.cue}>The journey continues below ↓</p>
+              <div className={styles.cueRow}>
+                <span className={styles.cueRule} aria-hidden="true" />
+                <span>The journey continues below</span>
+                <span className={styles.cueArrow} aria-hidden="true">
+                  ↓
+                </span>
+              </div>
             </div>
           </section>
 
@@ -418,12 +422,6 @@ export default function Journey() {
               <div className={styles.bloomFill} />
             </div>
             <div className={styles.darkVeil} aria-hidden="true" />
-            <div className={styles.tunnelAwait}>
-              <p className={styles.tunnelText}>
-                The lamps go out one by one. Somewhere ahead, the tunnel keeps
-                everything the web forgot.
-              </p>
-            </div>
           </section>
 
           {/* ============ ACT 4 · TUNNEL ============ */}
@@ -435,9 +433,13 @@ export default function Journey() {
           >
             <div className={styles.tunnelSky} aria-hidden="true" />
             <div className={styles.tunnelGround} aria-hidden="true" />
+            <p className={styles.sceneNote} aria-hidden="true">
+              The lamps go out one by one. Somewhere ahead, the tunnel keeps
+              everything the web forgot.
+            </p>
             <div className={styles.runnerLayer}>
               <div className={styles.runnerIn}>
-                <GhostRunner onWin={grantRunnerToken} />
+                <GhostRunner active={act === 3} onWin={grantRunnerToken} />
               </div>
             </div>
             <Tunnel onWindowToken={grantWindowToken} />
@@ -482,14 +484,30 @@ export default function Journey() {
       {/* ============ ARRIVAL ============ */}
       {arrived && (
         <div className={styles.arrival} role="region" aria-label="Arrival">
-          <p className={styles.arrivalEyebrow}>Arrived · dawn</p>
+          <div className={styles.dawnArt} aria-hidden="true">
+            <span className={styles.dawnSun} />
+            <span className={styles.dawnCanopy} />
+            <span className={styles.dawnTrack} />
+          </div>
+
+          <p className={styles.arrivalEyebrow}>Arrived · 04:04 · dawn</p>
           <h2 className={styles.arrivalTitle}>
             You have arrived at the only station that was ever really yours.
           </h2>
           <p className={styles.arrivalSub}>
-            The line is quiet now. The address you asked for was never built —
-            but you know the way home, and it is only one step long.
+            The address you asked for was never built — but the way home is one
+            step long, and you already know it.
           </p>
+
+          <div className={styles.stub} aria-hidden="true">
+            <span className={styles.stubDest}>{seed.destination}</span>
+            <span className={styles.stubMeta}>
+              TRAIN {seed.trainNumber} · COACH {seed.coach} · SEAT {seed.seat} ·
+              ONE WAY
+            </span>
+            <span className={styles.stubStamp}>4:04</span>
+          </div>
+
           <div className={styles.actions}>
             <a className={styles.btnPrimary} href="/">
               Take me home
